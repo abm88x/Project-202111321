@@ -1,0 +1,26 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; color: #222; background: #fff; }
+.site-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: #1f3864; color: #fff; }
+.main-nav a { color: #fff; margin-left: 1.5rem; text-decoration: none; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; padding: 2rem; }
+.product { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; text-align: center; }
+.product img { max-width: 100%; height: 140px; object-fit: cover; }
+@media (max-width: 600px) {
+  .site-header { flex-direction: column; align-items: flex-start; }
+  .main-nav a { margin-left: 0; margin-right: 1rem; }
+}
+
+/* ---------- Lab 2: catalogue controls ---------- */
+.catalogue-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1rem 2rem 0; }
+#search-box { padding: 0.5rem; width: 220px; border: 1px solid #ccc; border-radius: 4px; }
+.category-btn { padding: 0.5rem 1rem; border: 1px solid #1f3864; background: #fff; color: #1f3864; border-radius: 4px; cursor: pointer; }
+.category-btn.active { background: #1f3864; color: #fff; }
+#sort-select { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+.no-image { height: 140px; display: flex; align-items: center; justify-content: center; background: #f2f2f2; color: #888; }
+.product h3 { margin: 0.5rem 0 0.25rem; }
+.stock { font-weight: bold; margin: 0.25rem 0 0.5rem; }
+.stock.in { color: green; }
+.stock.low { color: orange; }
+.stock.out { color: red; }
+.product button { padding: 0.4rem 0.8rem; cursor: pointer; }
+.product button:disabled { cursor: not-allowed; }
