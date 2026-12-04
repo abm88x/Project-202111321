@@ -9,6 +9,16 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 // Products now come from the database (Lab 2 hard-coded array removed)
 let products = [];
 
+// Product pictures from Lab 1
+const productImages = {
+    "Dell Laptop": "images/laptop.jpg",
+    "Camera Device": "images/camera.jpg",
+    "Wireless Mouse": "images/wireless mouse.jpg",
+    "Keyboard": "images/gaming kay.jpg",
+    "Headphones": "images/headphones.jpg",
+    "Samsung Galaxy": "images/phone.jpg"
+};
+
 // Render function from Lab 2
 function renderProducts(list) {
     const container = document.getElementById("product-list");
@@ -24,9 +34,13 @@ function renderProducts(list) {
             : prod.stock <= 5 ? "Low Stock" : "In Stock";
         const stockClass = prod.stock === 0 ? "out"
             : prod.stock <= 5 ? "low" : "in";
+        const picture = prod.image
+            ? `<img src="${prod.image}" alt="${prod.name}">`
+            : `<div class="no-image">${prod.category}</div>`;
 
         container.innerHTML += `
             <div class="product">
+                ${picture}
                 <h3>${prod.name}</h3>
                 <p>AED ${prod.price.toLocaleString()}</p>
                 <p class="stock ${stockClass}">${stockLabel}</p>
@@ -72,7 +86,8 @@ async function loadProducts() {
         name: p.name,
         category: p.category.category_name,
         price: p.price,
-        stock: p.stock
+        stock: p.stock,
+        image: productImages[p.name]
     }));
 
     renderProducts(products);
