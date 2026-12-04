@@ -9,14 +9,28 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 // Products now come from the database (Lab 2 hard-coded array removed)
 let products = [];
 
-// Product pictures from Lab 1
+// Product pictures
 const productImages = {
     "Dell Laptop": "images/laptop.jpg",
     "Camera Device": "images/camera.jpg",
     "Wireless Mouse": "images/wireless mouse.jpg",
     "Keyboard": "images/gaming kay.jpg",
     "Headphones": "images/headphones.jpg",
-    "Samsung Galaxy": "images/phone.jpg"
+    "Samsung Galaxy": "images/phone.jpg",
+    "Desktop PC": "images/desktop pc.jpg",
+    "Gaming Monitor": "images/gaming monitor.jpg",
+    "Google Pixel": "images/google pixel.jpg",
+    "HP Laptop": "images/hp laptop.jpg",
+    "Huawei Phone": "images/huawei phone.jpg",
+    "iPhone 15": "images/iphone 15.jpg",
+    "iPhone 17": "images/iphone 17.jpg",
+    "Lenovo Laptop": "images/lenovo laptop.jpg",
+    "Power Bank": "images/power bank.jpg",
+    "Smartphone X": "images/smartphone x.jpg",
+    "Tablet": "images/tablet.jpg",
+    "USB-C Cable": "images/usb-c cable.jpg",
+    "Webcam": "images/webcam.jpg",
+    "Xiaomi Phone": "images/xiaomi phone.jpg"
 };
 
 // Render function from Lab 2
