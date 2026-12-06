@@ -24,3 +24,4 @@ body { font-family: Arial, sans-serif; color: #222; background: #fff; }
 .stock.out { color: red; }
 .product button { padding: 0.4rem 0.8rem; cursor: pointer; }
 .product button:disabled { cursor: not-allowed; }
+.main-nav span { color: #fff; margin-left: 1.5rem; }

@@ -6,6 +6,88 @@ const SUPABASE_URL = "https://nzvoeyvmcmdosalzbjac.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56dm9leXZtY21kb3NhbHpiamFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTM0NTcsImV4cCI6MjExMTk2OTQ1N30.bdkCYOsZXwkOOdcvZSZJw02i4oKeLIw5GRMFXpZ0xME";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Lab 5 - Cart helper functions (localStorage)
+function getCart() {
+    return JSON.parse(localStorage.getItem("cart") || "[]");
+}
+
+function saveCart(cart) {
+    localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function addToCart(product) {
+    const cart = getCart();
+    const existing = cart.find(item => item.product_id === product.product_id);
+    if (existing) {
+        existing.quantity += 1;
+    } else {
+        cart.push({ ...product, quantity: 1 });
+    }
+    saveCart(cart);
+}
+
+function removeFromCart(productId) {
+    saveCart(getCart().filter(item => item.product_id !== productId));
+}
+
+function updateQuantity(productId, quantity) {
+    quantity = Number(quantity);
+    if (quantity <= 0) return removeFromCart(productId);
+    const cart = getCart().map(item =>
+        item.product_id === productId ? { ...item, quantity } : item
+    );
+    saveCart(cart);
+}
+
+// Lab 5 - Cart page
+function renderCart() {
+    const cart = getCart();
+    const container = document.getElementById("cart-items");
+    if (cart.length === 0) {
+        container.innerHTML = "<p>Your cart is empty.</p>";
+        document.getElementById("subtotal").textContent = "0.00";
+        return;
+    }
+    let subtotal = 0;
+    container.innerHTML = cart.map(item => {
+        subtotal += item.price * item.quantity;
+        return `
+            <div>
+                <span>${item.name}</span>
+                <input type="number" value="${item.quantity}"
+                    onchange="updateQuantity(${item.product_id}, this.value); renderCart();">
+                <span>AED ${(item.price * item.quantity).toFixed(2)}</span>
+                <button onclick="removeFromCart(${item.product_id}); renderCart();">Remove</button>
+            </div>`;
+    }).join('');
+    document.getElementById("subtotal").textContent = subtotal.toFixed(2);
+}
+
+// Lab 5 - Login state in the navbar
+async function updateNavForAuth() {
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    const navSlot = document.getElementById("auth-nav-slot");
+    if (!navSlot) return;
+    if (user) {
+        navSlot.innerHTML = `<span>Hi, ${user.email}</span> <a href="#" onclick="logout()">Log out</a>`;
+    } else {
+        navSlot.innerHTML = `<a href="login.html">Login</a>`;
+    }
+}
+
+async function logout() {
+    await supabaseClient.auth.signOut();
+    window.location.href = "index.html";
+}
+
+async function requireLogin() {
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (!user) window.location.href = "login.html";
+    return user;
+}
+
+updateNavForAuth();
+
 // Products now come from the database (Lab 2 hard-coded array removed)
 let products = [];
 
@@ -58,8 +140,8 @@ function renderProducts(list) {
                 <h3>${prod.name}</h3>
                 <p>AED ${prod.price.toLocaleString()}</p>
                 <p class="stock ${stockClass}">${stockLabel}</p>
-                <button ${prod.stock === 0 ? "disabled" : ""}>Add to Cart</button>
-                <p><a href="product-detail.html?id=${prod.id}">View details</a></p>
+                <button ${prod.stock === 0 ? "disabled" : ""} onclick='addToCart(${JSON.stringify(prod)})'>Add to Cart</button>
+                <p><a href="product-detail.html?id=${prod.product_id}">View details</a></p>
             </div>`;
     });
 }
@@ -96,7 +178,7 @@ async function loadProducts() {
     }
 
     products = data.map(p => ({
-        id: p.product_id,
+        product_id: p.product_id,
         name: p.name,
         category: p.category.category_name,
         price: p.price,
