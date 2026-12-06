@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - ShopNow</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1 class="logo">ShopNow</h1>
+        <nav class="main-nav">
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="cart.html">Cart</a>
+            <span id="auth-nav-slot"></span>
+        </nav>
+    </header>
+
+    <h1>My Orders</h1>
+    <div id="orders"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Lab 6 - show my orders and their status
+        async function loadOrders() {
+            const user = await requireLogin();
+            if (!user) return;
+
+            const { data: orders } = await supabaseClient
+                .from("order")
+                .select("*")
+                .order("order_id", { ascending: false });
+
+            document.getElementById("orders").innerHTML = orders.length === 0
+                ? "<p>You have no orders yet.</p>"
+                : orders.map(o => `
+                    <p>Order #${o.order_id} — AED ${Number(o.total).toFixed(2)} — Status: <b>${o.status}</b>
+                    <a href="order-confirmation.html?id=${o.order_id}">View items</a></p>`).join('');
+        }
+        loadOrders();
+    </script>
+</body>
+</html>

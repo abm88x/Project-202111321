@@ -63,13 +63,23 @@ function renderCart() {
     document.getElementById("subtotal").textContent = subtotal.toFixed(2);
 }
 
+// Lab 6 - Go to checkout
+function goToCheckout() {
+    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+    if (cart.length === 0) {
+        alert("Your cart is empty.");
+        return;
+    }
+    window.location.href = "checkout.html";
+}
+
 // Lab 5 - Login state in the navbar
 async function updateNavForAuth() {
     const { data: { user } } = await supabaseClient.auth.getUser();
     const navSlot = document.getElementById("auth-nav-slot");
     if (!navSlot) return;
     if (user) {
-        navSlot.innerHTML = `<span>Hi, ${user.email}</span> <a href="#" onclick="logout()">Log out</a>`;
+        navSlot.innerHTML = `<a href="orders.html">My Orders</a> <span>Hi, ${user.email}</span> <a href="#" onclick="logout()">Log out</a>`;
     } else {
         navSlot.innerHTML = `<a href="login.html">Login</a>`;
     }
