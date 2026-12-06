@@ -199,6 +199,51 @@ async function loadProducts() {
     renderProducts(products);
 }
 
+// Lab 9 - Smart product search (keyword scoring, no AI)
+function scoreProduct(product, queryWords) {
+    const text = `${product.name} ${product.description || ""} ${product.category || ""}`.toLowerCase();
+    let score = 0;
+    queryWords.forEach(word => {
+        if (text.includes(word)) score += 1;
+    });
+    return score;
+}
+
+function extractMaxPrice(query) {
+    const match = query.match(/under\s+(\d+)|below\s+(\d+)/i);
+    if (!match) return null;
+    return Number(match[1] || match[2]);
+}
+
+function smartSearch(query, products) {
+    const maxPrice = extractMaxPrice(query);
+    let candidates = maxPrice ? products.filter(p => p.price <= maxPrice) : products;
+
+    const queryWords = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+    return candidates
+        .map(p => ({ product: p, score: scoreProduct(p, queryWords) }))
+        .filter(r => r.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5)
+        .map(r => r.product);
+}
+
+if (document.getElementById("smart-search")) {
+    document.getElementById("smart-search").addEventListener("input", async e => {
+        const query = e.target.value;
+        const resultsDiv = document.getElementById("smart-results");
+        if (query.length < 3) { resultsDiv.innerHTML = ""; return; }
+
+        const { data } = await supabaseClient.from("product").select("*, category(category_name)");
+        const products = data.map(p => ({ ...p, category: p.category.category_name }));
+        const matches = smartSearch(query, products);
+
+        resultsDiv.innerHTML = matches.length
+            ? matches.map(p => `<p>${p.name} — AED ${p.price} (${p.category})</p>`).join('')
+            : "<p>No matches. Try different words.</p>";
+    });
+}
+
 // Only run the catalogue code on the page that has the product list
 if (document.getElementById("product-list")) {
 
